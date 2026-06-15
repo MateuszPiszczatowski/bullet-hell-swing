@@ -148,25 +148,33 @@ public final class Audio {
     private static final double C4 = 261.63, D4 = 293.66, E4 = 329.63, G4 = 392.00,
             A4 = 440.00, B4 = 493.88, C5 = 523.25, D5 = 587.33, REST = 0;
 
-    /** Calm, slow loop in C major (soft triangle). */
+    /** Calm loop in C major (soft triangle): three sections A-B-C, then repeat. */
     private static byte[] menuTune() {
-        double[] notes = {E4, G4, A4, G4, E4, D4, C4, REST,
-                D4, E4, G4, E4, D4, C4, REST, REST};
-        return buildTune(notes, 280, 0.16);
+        double[][] sections = {
+                {E4, G4, A4, G4, E4, D4, C4, REST, D4, E4, G4, E4, D4, C4, REST, REST},
+                {G4, A4, C5, A4, G4, E4, D4, REST, E4, G4, A4, C5, A4, G4, REST, REST},
+                {C5, B4, A4, G4, E4, G4, A4, REST, G4, E4, D4, E4, C4, REST, REST, REST},
+        };
+        return buildTune(sections, 280, 0.16);
     }
 
-    /** Slightly livelier loop in A minor, still soft. */
+    /** Livelier loop in A minor (still soft): three sections A-B-C, then repeat. */
     private static byte[] gameTune() {
-        double[] notes = {A4, C5, B4, A4, G4, A4, E4, REST,
-                A4, C5, D5, C5, B4, A4, REST, REST};
-        return buildTune(notes, 175, 0.16);
+        double[][] sections = {
+                {A4, C5, B4, A4, G4, A4, E4, REST, A4, C5, D5, C5, B4, A4, REST, REST},
+                {E4, G4, A4, C5, B4, A4, G4, REST, A4, B4, C5, D5, C5, A4, REST, REST},
+                {D5, C5, B4, A4, G4, A4, B4, REST, A4, G4, E4, G4, A4, REST, REST, REST},
+        };
+        return buildTune(sections, 175, 0.16);
     }
 
-    private static byte[] buildTune(double[] notes, int noteMs, double vol) {
+    private static byte[] buildTune(double[][] sections, int noteMs, double vol) {
         int n = (int) (SR * noteMs / 1000.0);
-        ByteArrayOutputStream out = new ByteArrayOutputStream(notes.length * n * 2);
-        for (double f : notes) {
-            appendNote(out, f, f, n, vol, Wave.TRIANGLE);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        for (double[] section : sections) {
+            for (double f : section) {
+                appendNote(out, f, f, n, vol, Wave.TRIANGLE);
+            }
         }
         return out.toByteArray();
     }
