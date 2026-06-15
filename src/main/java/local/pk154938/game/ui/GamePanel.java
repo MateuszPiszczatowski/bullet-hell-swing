@@ -98,6 +98,8 @@ public class GamePanel extends JPanel {
         if (ev.enemiesDestroyed > 0) Audio.enemyDestroyed();
         if (ev.playerDestroyed) Audio.playerDestroyed();
         else if (ev.playerHit) Audio.playerHit();
+        if (ev.playerHealed) Audio.lifeUp();
+        if (ev.specialGained) Audio.bombReady();
         if (ev.specialUsed) {
             flashTimer = FLASH_TICKS;
             Audio.special();

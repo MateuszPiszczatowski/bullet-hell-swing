@@ -139,12 +139,14 @@ public class GameEngine {
         while (healsGranted < heals) {
             state.player.heal(1);
             healsGranted++;
+            events.playerHealed = true;
         }
 
         // One special charge per threshold crossed; capped at a single held use.
         int specials = state.score / SPECIAL_EVERY_POINTS;
         if (specials > specialThresholds) {
             specialThresholds = specials;
+            if (!state.specialAvailable) events.specialGained = true;
             state.specialAvailable = true;
         }
     }

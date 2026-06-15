@@ -11,6 +11,8 @@ public class TickEvents {
     public boolean playerHit;
     public boolean playerDestroyed;
     public boolean specialUsed;
+    public boolean playerHealed;   // gained an extra HP at a points threshold
+    public boolean specialGained;  // a special charge just became available
     public int enemiesDestroyed;
 
     void reset() {
@@ -18,6 +20,8 @@ public class TickEvents {
         playerHit = false;
         playerDestroyed = false;
         specialUsed = false;
+        playerHealed = false;
+        specialGained = false;
         enemiesDestroyed = 0;
     }
 }

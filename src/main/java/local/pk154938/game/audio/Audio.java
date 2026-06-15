@@ -31,6 +31,8 @@ public final class Audio {
     private static Clip playerDead;
     private static Clip enemyDead;
     private static Clip special;
+    private static Clip lifeUp;
+    private static Clip bombReady;
     private static Clip hover;
     private static Clip menuMusic;
     private static Clip gameMusic;
@@ -43,6 +45,8 @@ public final class Audio {
             playerDead = clip(sweep(420, 70, 480, 0.50, Wave.SQUARE));
             enemyDead = clip(tone(1180, 50, 0.18, Wave.SQUARE));
             special = clip(noise(300, 0.42));
+            lifeUp = clip(sweep(520, 1040, 150, 0.30, Wave.SQUARE));        // smooth rising glide
+            bombReady = clip(twoTone(392, 70, 587, 130, 0.30, Wave.SQUARE)); // two rising beeps
             hover = clip(tone(1500, 24, 0.22, Wave.TRIANGLE));
             menuMusic = clip(menuTune());
             gameMusic = clip(gameTune());
@@ -58,6 +62,8 @@ public final class Audio {
     public static void playerDestroyed() { play(playerDead); }
     public static void enemyDestroyed() { play(enemyDead); }
     public static void special() { play(special); }
+    public static void lifeUp() { play(lifeUp); }
+    public static void bombReady() { play(bombReady); }
     public static void hover() { play(hover); }
 
     /** Plays the hover blip whenever the pointer enters the button. */
@@ -111,6 +117,14 @@ public final class Audio {
 
     private static byte[] tone(double freq, int ms, double vol, Wave wave) {
         return sweep(freq, freq, ms, vol, wave);
+    }
+
+    /** Two notes back-to-back (e.g. a rising "charge ready" motif). */
+    private static byte[] twoTone(double f1, int ms1, double f2, int ms2, double vol, Wave wave) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        appendNote(out, f1, f1, (int) (SR * ms1 / 1000.0), vol, wave);
+        appendNote(out, f2, f2, (int) (SR * ms2 / 1000.0), vol, wave);
+        return out.toByteArray();
     }
 
     /** White-noise burst with a fast decay — a "crackle/hiss" for the bomb. */
