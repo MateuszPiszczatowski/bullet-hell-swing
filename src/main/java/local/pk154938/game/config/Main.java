@@ -12,6 +12,10 @@ public final class Main {
     private Main() {}
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new App().setVisible(true));
+        SwingUtilities.invokeLater(() -> {
+            App app = new App();
+            app.setVisible(true);
+            app.notifyIfDbUnavailable();
+        });
     }
 }
