@@ -7,7 +7,6 @@ import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.text.AbstractDocument;
@@ -54,12 +53,10 @@ public class ScoreEntryPanel extends JPanel {
 
         JButton save = button("Zapisz");
         save.addActionListener(e -> {
-            String code = codeField.getText().trim().toUpperCase();
-            if (code.length() != CODE_LENGTH) {
-                JOptionPane.showMessageDialog(this,
-                        "Kod musi mieć dokładnie " + CODE_LENGTH + " znaków (litery/cyfry).");
-                return;
-            }
+            // The field already holds ≤8 uppercased alphanumerics; if shorter,
+            // left-pad with spaces to a fixed 8-character code.
+            String typed = codeField.getText();
+            String code = String.format("%" + CODE_LENGTH + "s", typed);
             app.saveScore(code, finalScore);
         });
 
