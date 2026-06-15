@@ -93,6 +93,7 @@ public class GamePanel extends JPanel {
         repaint();
         if (engine.getState().isGameOver()) {
             timer.stop();
+            app.finishRun(engine.getState().getFinalScore());
         }
     }
 
@@ -127,7 +128,7 @@ public class GamePanel extends JPanel {
                     "Wyjście z gry", JOptionPane.YES_NO_OPTION);
             if (choice != JOptionPane.YES_OPTION) return;
         }
-        app.returnToMenu();
+        app.finishRun(engine.getState().getFinalScore());
     }
 
     private JPanel buildPauseOverlay() {
@@ -175,9 +176,6 @@ public class GamePanel extends JPanel {
         bindHold("A", () -> input.left = true, () -> input.left = false);
         bindHold("D", () -> input.right = true, () -> input.right = false);
         bindHold("SPACE", () -> input.firing = true, () -> input.firing = false);
-        bindPress("ENTER", () -> {
-            if (engine.getState().isGameOver()) app.returnToMenu();
-        });
         bindPress("ESCAPE", this::togglePause);
     }
 
@@ -228,7 +226,6 @@ public class GamePanel extends JPanel {
         GameState state = engine.getState();
         drawEntities(g2, state);
         drawHud(g2, state);
-        if (state.isGameOver()) drawGameOver(g2, state);
 
         g2.dispose();
     }
@@ -276,22 +273,6 @@ public class GamePanel extends JPanel {
         g2.drawString("Wynik: " + state.getScore(), 12, 26);
         g2.drawString("Czas: " + state.getElapsedSeconds() + " s", 12, 48);
         g2.drawString("HP: " + state.getPlayer().getHp(), 12, 70);
-    }
-
-    private void drawGameOver(Graphics2D g2, GameState state) {
-        g2.setColor(new Color(0, 0, 0, 170));
-        g2.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-        g2.setColor(Color.WHITE);
-        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 40));
-        drawCentered(g2, "KONIEC GRY", VIRTUAL_HEIGHT / 2 - 40);
-        g2.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 22));
-        drawCentered(g2, "Wynik: " + state.getFinalScore(), VIRTUAL_HEIGHT / 2);
-        drawCentered(g2, "Enter — powrót do menu", VIRTUAL_HEIGHT / 2 + 36);
-    }
-
-    private void drawCentered(Graphics2D g2, String text, int y) {
-        int w = g2.getFontMetrics().stringWidth(text);
-        g2.drawString(text, (VIRTUAL_WIDTH - w) / 2, y);
     }
 
     private static Path2D triangle(double cx, double cy, double r) {

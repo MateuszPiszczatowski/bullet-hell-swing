@@ -23,11 +23,13 @@ public class App extends JFrame {
     public static final String CARD_MENU = "menu";
     public static final String CARD_GAME = "game";
     public static final String CARD_LEADERBOARD = "leaderboard";
+    public static final String CARD_SCORE = "score";
 
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
     private GamePanel gamePanel;
     private LeaderboardPanel leaderboardPanel;
+    private ScoreEntryPanel scoreEntryPanel;
 
     private DbConnection db;
     private ScoreRepository scoreRepository; // null when the DB is unavailable
@@ -95,6 +97,45 @@ public class App extends JFrame {
     public void returnToMenu() {
         if (gamePanel != null) gamePanel.stop();
         cards.show(root, CARD_MENU);
+    }
+
+    /**
+     * Ends a run. With no score there is nothing to save (straight to menu);
+     * with a score but no database, a notice (offline); otherwise the score-entry
+     * screen.
+     */
+    public void finishRun(int finalScore) {
+        if (gamePanel != null) gamePanel.stop();
+        if (finalScore <= 0) {
+            cards.show(root, CARD_MENU);
+            return;
+        }
+        if (scoreRepository == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Baza danych jest niedostępna — wynik (" + finalScore
+                            + ") nie został zapisany.",
+                    "Koniec gry", JOptionPane.INFORMATION_MESSAGE);
+            cards.show(root, CARD_MENU);
+            return;
+        }
+        if (scoreEntryPanel != null) root.remove(scoreEntryPanel);
+        scoreEntryPanel = new ScoreEntryPanel(this, finalScore);
+        root.add(scoreEntryPanel, CARD_SCORE);
+        cards.show(root, CARD_SCORE);
+    }
+
+    /** Saves a score, then shows the leaderboard at that entry's page. */
+    public void saveScore(String code, int finalScore) {
+        try {
+            long id = scoreRepository.save(code, finalScore);
+            int rank = scoreRepository.globalRankOf(id);
+            openLeaderboard().showForRank(rank, id);
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Nie udało się zapisać wyniku: " + e.getMessage(),
+                    "Baza danych", JOptionPane.ERROR_MESSAGE);
+            cards.show(root, CARD_MENU);
+        }
     }
 
     void showLeaderboard() {
