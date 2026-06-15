@@ -52,11 +52,15 @@ public class Player extends Entity {
         return invulnTicks > 0;
     }
 
-    /** Removes 1 HP and starts i-frames; ignored while already invulnerable. */
-    public void damage() {
-        if (invulnTicks > 0) return;
+    /**
+     * Removes 1 HP and starts i-frames; ignored while already invulnerable.
+     * @return true if the hit actually applied (not absorbed by i-frames).
+     */
+    public boolean damage() {
+        if (invulnTicks > 0) return false;
         hp--;
         invulnTicks = GameConstants.PLAYER_IFRAME_TICKS;
+        return true;
     }
 
     /** Heals by {@code amount}, capped at the maximum HP. */

@@ -21,6 +21,7 @@ public class GameEngine {
 
     private final GameState state;
     private final Random rnd = new Random();
+    private final TickEvents events = new TickEvents();
 
     private int straightSpawnTimer;
     private int diagonalSpawnTimer;
@@ -37,8 +38,14 @@ public class GameEngine {
         return state;
     }
 
+    /** Events from the most recent {@link #tick} (for the UI's sound effects). */
+    public TickEvents events() {
+        return events;
+    }
+
     public void tick(InputState in) {
         if (state.gameOver) return;
+        events.reset();
         state.elapsedTicks++;
 
         Player player = state.player;
@@ -46,6 +53,7 @@ public class GameEngine {
         player.move(in.dirX(), in.dirY());
         if (in.firing && player.canFire() && state.bullets.size() < MAX_BULLETS) {
             state.bullets.add(player.fire());
+            events.playerFired = true;
         }
 
         for (Bullet b : state.bullets) {
@@ -74,7 +82,10 @@ public class GameEngine {
         state.bullets.removeIf(b -> !b.isAlive());
         state.enemies.removeIf(e -> !e.isAlive());
 
-        if (player.isDead()) state.gameOver = true;
+        if (player.isDead()) {
+            state.gameOver = true;
+            events.playerDestroyed = true;
+        }
     }
 
     private void spawn(Enemy enemy) {
@@ -101,20 +112,21 @@ public class GameEngine {
                     }
                 }
             } else if (b.collidesWith(player)) {
-                player.damage();
+                if (player.damage()) events.playerHit = true;
                 b.kill();
             }
         }
 
         // Enemy bodies damage the player (i-frames prevent multi-hits).
         for (Enemy e : state.enemies) {
-            if (e.isAlive() && e.collidesWith(player)) {
-                player.damage();
+            if (e.isAlive() && e.collidesWith(player) && player.damage()) {
+                events.playerHit = true;
             }
         }
     }
 
     private void addScore(int points) {
+        events.enemiesDestroyed++;
         state.score += points;
         int target = state.score / HP_HEAL_EVERY_POINTS;
         while (healsGranted < target) {

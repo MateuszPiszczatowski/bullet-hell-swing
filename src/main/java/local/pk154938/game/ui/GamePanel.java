@@ -1,8 +1,10 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
 import local.pk154938.game.engine.GameEngine;
 import local.pk154938.game.engine.GameState;
 import local.pk154938.game.engine.InputState;
+import local.pk154938.game.engine.TickEvents;
 import local.pk154938.game.model.Bullet;
 import local.pk154938.game.model.DiagonalShooter;
 import local.pk154938.game.model.Enemy;
@@ -88,6 +90,13 @@ public class GamePanel extends JPanel {
 
     private void onTick() {
         engine.tick(input);
+
+        TickEvents ev = engine.events();
+        if (ev.playerFired) Audio.shoot();
+        if (ev.enemiesDestroyed > 0) Audio.enemyDestroyed();
+        if (ev.playerDestroyed) Audio.playerDestroyed();
+        else if (ev.playerHit) Audio.playerHit();
+
         scroll = (scroll + SCROLL_SPEED) % VIRTUAL_HEIGHT;
         frame++;
         repaint();
