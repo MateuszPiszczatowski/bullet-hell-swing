@@ -164,37 +164,37 @@ public final class Audio {
         }
     }
 
-    // Japanese "In" (miyako-bushi) scale on A: A, B♭, D, E, F — across two octaves.
-    private static final double D4 = 293.66, E4 = 329.63, F4 = 349.23,
-            A4 = 440.00, AS4 = 466.16, D5 = 587.33, E5 = 659.25, F5 = 698.46, REST = 0;
+    // Plain Western chiptune scale (C major / A minor).
+    private static final double C4 = 261.63, D4 = 293.66, E4 = 329.63, G4 = 392.00,
+            A4 = 440.00, B4 = 493.88, C5 = 523.25, D5 = 587.33, E5 = 659.25, REST = 0;
 
     /**
-     * Calm "endless journey" loop in the In scale: five sections, soft triangle.
-     * The fifth section deliberately ends on the 5th (E), not the tonic (A), so
-     * each loop feels like an almost-resolution that never truly closes.
+     * Calm space-shooter loop in C major: five sections, soft triangle. The fifth
+     * section deliberately ends on the 5th (G), not the tonic (C), so every loop
+     * feels like an almost-resolution that never truly closes ("never-ending").
      */
     private static byte[] menuTune() {
         double[][] sections = {
-                {A4, F4, E4, F4, A4, AS4, A4, REST, F4, E4, D4, E4, F4, A4, REST, REST},
-                {D5, A4, AS4, A4, F4, E4, F4, REST, A4, D5, E5, D5, A4, F4, REST, REST},
-                {E4, F4, A4, AS4, A4, F4, E4, REST, D4, E4, F4, A4, F4, E4, REST, REST},
-                {F5, E5, D5, A4, AS4, A4, F4, REST, E4, F4, A4, D5, A4, AS4, REST, REST},
-                {A4, AS4, A4, F4, E4, D4, E4, REST, F4, A4, F4, E4, D4, E4, REST, REST},
+                {E4, G4, A4, G4, E4, D4, C4, REST, D4, E4, G4, E4, D4, C4, REST, REST},
+                {G4, A4, C5, A4, G4, E4, D4, REST, E4, G4, A4, C5, A4, G4, REST, REST},
+                {C5, B4, A4, G4, E4, G4, A4, REST, G4, E4, D4, E4, G4, REST, REST, REST},
+                {A4, C5, D5, C5, A4, G4, E4, REST, G4, A4, C5, D5, C5, A4, REST, REST},
+                {E4, G4, C5, B4, A4, G4, E4, REST, D4, E4, G4, A4, G4, REST, REST, REST},
         };
         return buildTune(sections, 280, 0.16);
     }
 
     /**
-     * Livelier In-scale loop (still soft): five sections, ending on the 5th (E5)
-     * for the same unresolved, perpetual feel.
+     * Livelier loop in A minor: five sections, ending on the 5th (E5) for the
+     * same unresolved, perpetual feel.
      */
     private static byte[] gameTune() {
         double[][] sections = {
-                {A4, D5, E5, D5, F5, E5, D5, REST, A4, AS4, D5, E5, D5, A4, REST, REST},
-                {E5, F5, E5, D5, A4, AS4, A4, REST, D5, E5, F5, E5, D5, A4, REST, REST},
-                {F5, E5, D5, AS4, A4, D5, E5, REST, F5, E5, D5, A4, AS4, A4, REST, REST},
-                {A4, AS4, D5, F5, E5, D5, A4, REST, F5, E5, F5, E5, D5, AS4, REST, REST},
-                {D5, E5, F5, E5, D5, A4, AS4, REST, A4, D5, E5, D5, A4, E5, REST, REST},
+                {A4, C5, B4, A4, G4, A4, E4, REST, A4, C5, D5, C5, B4, A4, REST, REST},
+                {E4, G4, A4, C5, B4, A4, G4, REST, A4, B4, C5, D5, C5, A4, REST, REST},
+                {D5, C5, B4, A4, G4, A4, B4, REST, A4, G4, E4, G4, A4, REST, REST, REST},
+                {C5, D5, E5, D5, C5, B4, A4, REST, B4, C5, D5, E5, D5, C5, REST, REST},
+                {A4, C5, E5, D5, C5, B4, A4, REST, G4, A4, B4, D5, E5, REST, REST, REST},
         };
         return buildTune(sections, 175, 0.26);
     }
