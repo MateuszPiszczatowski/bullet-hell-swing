@@ -47,7 +47,7 @@ public final class GameConstants {
     public static final int SCORE_DIAGONAL = 150;
 
     // ---- Special ability ----
-    public static final int SPECIAL_EVERY_POINTS = 1000; // one charge per this many points (max 1 held)
+    public static final int SPECIAL_EVERY_POINTS = 2200; // one charge per this many points (max 1 held)
     public static final int SPECIAL_SCORE_DIVISOR = 10;    // special kills award only 1/10 of the score
 
     // ---- Spawning & difficulty ----
