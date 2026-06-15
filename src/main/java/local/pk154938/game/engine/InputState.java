@@ -12,6 +12,7 @@ public class InputState {
     public boolean left;
     public boolean right;
     public boolean firing;
+    public boolean special; // one-shot: set on key press, consumed by the engine
 
     public int dirX() {
         return (right ? 1 : 0) - (left ? 1 : 0);
@@ -22,6 +23,6 @@ public class InputState {
     }
 
     public void clear() {
-        up = down = left = right = firing = false;
+        up = down = left = right = firing = special = false;
     }
 }

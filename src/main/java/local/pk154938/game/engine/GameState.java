@@ -22,6 +22,7 @@ public class GameState {
     int score = 0;
     long elapsedTicks = 0;
     boolean gameOver = false;
+    boolean specialAvailable = false;
 
     GameState(Player player) {
         this.player = player;
@@ -32,6 +33,7 @@ public class GameState {
     public List<Bullet> getBullets() { return bullets; }
     public int getScore() { return score; }
     public boolean isGameOver() { return gameOver; }
+    public boolean isSpecialAvailable() { return specialAvailable; }
 
     public int getElapsedSeconds() {
         return (int) (elapsedTicks / GameConstants.FPS);

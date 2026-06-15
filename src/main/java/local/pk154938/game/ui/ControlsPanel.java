@@ -22,6 +22,8 @@ public class ControlsPanel extends JPanel {
             + "<p><b>Ruch:</b> W / S / A / D &nbsp; (góra / dół / lewo / prawo,"
             + " kombinacje = skosy)</p>"
             + "<p><b>Strzał:</b> Spacja &nbsp; (przytrzymaj = ogień ciągły)</p>"
+            + "<p><b>Zdolność specjalna:</b> Enter &nbsp; (niszczy wszystkich wrogów"
+            + " i pociski za 10% punktów; ładuje się co 10 000 pkt, max 1 użycie)</p>"
             + "<p><b>Pauza:</b> Esc &nbsp; (Wznów / Wyjdź)</p>"
             + "<br>"
             + "<h2>ZASADY</h2>"

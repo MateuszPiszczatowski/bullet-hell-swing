@@ -26,6 +26,7 @@ public class GameEngine {
     private int straightSpawnTimer;
     private int diagonalSpawnTimer;
     private int healsGranted = 0;
+    private int specialThresholds = 0;
 
     public GameEngine() {
         Player player = new Player(VIRTUAL_WIDTH / 2.0, VIRTUAL_HEIGHT - 80);
@@ -47,6 +48,11 @@ public class GameEngine {
         if (state.gameOver) return;
         events.reset();
         state.elapsedTicks++;
+
+        if (in.special) {
+            in.special = false;
+            if (state.specialAvailable) useSpecial();
+        }
 
         Player player = state.player;
         player.tickTimers();
@@ -128,11 +134,33 @@ public class GameEngine {
     private void addScore(int points) {
         events.enemiesDestroyed++;
         state.score += points;
-        int target = state.score / HP_HEAL_EVERY_POINTS;
-        while (healsGranted < target) {
+
+        int heals = state.score / HP_HEAL_EVERY_POINTS;
+        while (healsGranted < heals) {
             state.player.heal(1);
             healsGranted++;
         }
+
+        // One special charge per threshold crossed; capped at a single held use.
+        int specials = state.score / SPECIAL_EVERY_POINTS;
+        if (specials > specialThresholds) {
+            specialThresholds = specials;
+            state.specialAvailable = true;
+        }
+    }
+
+    /** Clears all enemies (for 1/10 score each) and all bullets; flashes the screen. */
+    private void useSpecial() {
+        state.specialAvailable = false;
+        events.specialUsed = true;
+        for (Enemy e : state.enemies) {
+            if (e.isAlive()) {
+                e.kill();
+                addScore(e.scoreValue() / SPECIAL_SCORE_DIVISOR);
+            }
+        }
+        state.enemies.removeIf(e -> !e.isAlive());
+        state.bullets.clear();
     }
 
     /** Current interval (in ticks): linear base→floor over the ramp, ±20% random. */

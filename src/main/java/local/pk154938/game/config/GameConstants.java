@@ -46,6 +46,10 @@ public final class GameConstants {
     public static final int SCORE_STRAIGHT = 50;
     public static final int SCORE_DIAGONAL = 150;
 
+    // ---- Special ability ----
+    public static final int SPECIAL_EVERY_POINTS = 10000; // one charge per this many points (max 1 held)
+    public static final int SPECIAL_SCORE_DIVISOR = 10;    // special kills award only 1/10 of the score
+
     // ---- Spawning & difficulty ----
     // Each interval = floor + (base − floor)·factor, factor = 1 → 0 over the ramp,
     // then multiplied by a random ±20% band. Difficulty ramps fast for demos.

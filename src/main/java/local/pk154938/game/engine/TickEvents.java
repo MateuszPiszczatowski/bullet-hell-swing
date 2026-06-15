@@ -10,12 +10,14 @@ public class TickEvents {
     public boolean playerFired;
     public boolean playerHit;
     public boolean playerDestroyed;
+    public boolean specialUsed;
     public int enemiesDestroyed;
 
     void reset() {
         playerFired = false;
         playerHit = false;
         playerDestroyed = false;
+        specialUsed = false;
         enemiesDestroyed = 0;
     }
 }

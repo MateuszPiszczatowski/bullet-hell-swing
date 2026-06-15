@@ -47,6 +47,7 @@ public class GamePanel extends JPanel {
 
     private static final int SCROLL_SPEED = 2;
     private static final int STAR_COUNT = 70;
+    private static final int FLASH_TICKS = 40;
 
     private final App app;
     private final GameEngine engine = new GameEngine();
@@ -57,6 +58,7 @@ public class GamePanel extends JPanel {
     private final int[] starY = new int[STAR_COUNT];
     private int scroll = 0;
     private int frame = 0;
+    private int flashTimer = 0;
     private boolean paused = false;
     private final JPanel pauseOverlay;
 
@@ -96,9 +98,11 @@ public class GamePanel extends JPanel {
         if (ev.enemiesDestroyed > 0) Audio.enemyDestroyed();
         if (ev.playerDestroyed) Audio.playerDestroyed();
         else if (ev.playerHit) Audio.playerHit();
+        if (ev.specialUsed) flashTimer = FLASH_TICKS;
 
         scroll = (scroll + SCROLL_SPEED) % VIRTUAL_HEIGHT;
         frame++;
+        if (flashTimer > 0) flashTimer--;
         repaint();
         if (engine.getState().isGameOver()) {
             timer.stop();
@@ -187,6 +191,9 @@ public class GamePanel extends JPanel {
         bindHold("D", () -> input.right = true, () -> input.right = false);
         bindHold("SPACE", () -> input.firing = true, () -> input.firing = false);
         bindPress("ESCAPE", this::togglePause);
+        bindPress("ENTER", () -> {
+            if (!paused) input.special = true;
+        });
     }
 
     private void bindHold(String key, Runnable onPress, Runnable onRelease) {
@@ -237,6 +244,16 @@ public class GamePanel extends JPanel {
         drawEntities(g2, state);
         drawHud(g2, state);
 
+        if (flashTimer > 0) {
+            // Two whitish pulses; alpha stays above zero during the effect and
+            // never reaches full white.
+            double progress = 1.0 - flashTimer / (double) FLASH_TICKS;
+            double pulse = 0.5 - 0.5 * Math.cos(progress * 4 * Math.PI);
+            float alpha = (float) (0.12 + (0.55 - 0.12) * pulse);
+            g2.setColor(new Color(1f, 1f, 1f, alpha));
+            g2.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+        }
+
         g2.dispose();
     }
 
@@ -283,6 +300,16 @@ public class GamePanel extends JPanel {
         g2.drawString("Wynik: " + state.getScore(), 12, 26);
         g2.drawString("Czas: " + state.getElapsedSeconds() + " s", 12, 48);
         g2.drawString("HP: " + state.getPlayer().getHp(), 12, 70);
+
+        // Special-ability indicator: empty box, filled when a charge is held.
+        g2.drawString("Specjał:", 12, 92);
+        int ix = 92, iy = 80, is = 14;
+        g2.setColor(Color.WHITE);
+        g2.drawRect(ix, iy, is, is);
+        if (state.isSpecialAvailable()) {
+            g2.setColor(new Color(0, 220, 220));
+            g2.fillRect(ix + 3, iy + 3, is - 5, is - 5);
+        }
     }
 
     private static Path2D triangle(double cx, double cy, double r) {
