@@ -74,9 +74,15 @@ public class LeaderboardPanel extends JPanel {
 
     private JComponent buildHeader() {
         JPanel header = new JPanel(new BorderLayout());
+
+        JPanel topBar = new JPanel(new BorderLayout());
+        JButton back = new JButton("← Powrót do menu");
+        back.addActionListener(e -> app.showCard(App.CARD_MENU));
+        topBar.add(back, BorderLayout.WEST);
         JLabel title = new JLabel("LEADERBOARDS", SwingConstants.CENTER);
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
-        header.add(title, BorderLayout.NORTH);
+        topBar.add(title, BorderLayout.CENTER);
+        header.add(topBar, BorderLayout.NORTH);
 
         JPanel filterRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
         filterRow.add(new JLabel("Filtr kodu:"));
@@ -111,9 +117,6 @@ public class LeaderboardPanel extends JPanel {
         go.addActionListener(e -> goToTypedPage());
         pageField.addActionListener(e -> goToTypedPage());
 
-        JButton back = new JButton("Powrót");
-        back.addActionListener(e -> app.showCard(App.CARD_MENU));
-
         controls.add(first);
         controls.add(prev);
         controls.add(pageLabel);
@@ -122,7 +125,6 @@ public class LeaderboardPanel extends JPanel {
         controls.add(new JLabel("Strona:"));
         controls.add(pageField);
         controls.add(go);
-        controls.add(back);
         return controls;
     }
 
