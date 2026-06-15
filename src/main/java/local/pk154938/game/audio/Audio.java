@@ -183,13 +183,13 @@ public final class Audio {
             A4 = 440.00, B4 = 493.88, C5 = 523.25, D5 = 587.33, E5 = 659.25, REST = 0;
 
     /**
-     * Calm space-shooter loop in C major: five sections, soft triangle. The fifth
-     * section deliberately ends on the 5th (G), not the tonic (C), so every loop
-     * feels like an almost-resolution that never truly closes ("never-ending").
+     * Calm space-shooter loop in C major: five sections, soft triangle. <em>Every</em>
+     * section deliberately ends off the tonic (C) — on the 2nd/5th/6th — so no
+     * segment ever resolves; the whole loop feels perpetually "open".
      */
     private static byte[] menuTune() {
         double[][] sections = {
-                {E4, G4, A4, G4, E4, D4, C4, REST, D4, E4, G4, E4, D4, C4, REST, REST},
+                {E4, G4, A4, G4, E4, D4, C4, REST, D4, E4, G4, E4, G4, D4, REST, REST},
                 {G4, A4, C5, A4, G4, E4, D4, REST, E4, G4, A4, C5, A4, G4, REST, REST},
                 {C5, B4, A4, G4, E4, G4, A4, REST, G4, E4, D4, E4, G4, REST, REST, REST},
                 {A4, C5, D5, C5, A4, G4, E4, REST, G4, A4, C5, D5, C5, A4, REST, REST},
@@ -199,14 +199,14 @@ public final class Audio {
     }
 
     /**
-     * Livelier loop in A minor: five sections, ending on the 5th (E5) for the
-     * same unresolved, perpetual feel.
+     * Livelier loop in A minor: five sections. <em>Every</em> section ends off the
+     * tonic (A) — on the 2nd/3rd/5th — for the same unresolved, perpetual feel.
      */
     private static byte[] gameTune() {
         double[][] sections = {
-                {A4, C5, B4, A4, G4, A4, E4, REST, A4, C5, D5, C5, B4, A4, REST, REST},
-                {E4, G4, A4, C5, B4, A4, G4, REST, A4, B4, C5, D5, C5, A4, REST, REST},
-                {D5, C5, B4, A4, G4, A4, B4, REST, A4, G4, E4, G4, A4, REST, REST, REST},
+                {A4, C5, B4, A4, G4, A4, E4, REST, A4, C5, D5, C5, B4, E4, REST, REST},
+                {E4, G4, A4, C5, B4, A4, G4, REST, A4, B4, C5, D5, C5, B4, REST, REST},
+                {D5, C5, B4, A4, G4, A4, B4, REST, A4, G4, E4, G4, B4, REST, REST, REST},
                 {C5, D5, E5, D5, C5, B4, A4, REST, B4, C5, D5, E5, D5, C5, REST, REST},
                 {A4, C5, E5, D5, C5, B4, A4, REST, G4, A4, B4, D5, E5, REST, REST, REST},
         };
