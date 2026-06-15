@@ -128,21 +128,16 @@ public class MainMenuPanel extends JPanel {
             double size = e[2] * s;
             boolean star = e[3] > 0.5;
             drawEnemyTracer(g2, ex, ey, playerX, playerY);
-            // Match the in-game shapes: diagonal shooters are yellow stars,
-            // straight shooters are red squares.
-            if (star) {
-                g2.setColor(new Color(255, 205, 60));
-                g2.fill(starShape(ex, ey, size));
-            } else {
-                g2.setColor(new Color(225, 70, 70));
-                g2.fillRect((int) (ex - size), (int) (ey - size),
-                        (int) (2 * size), (int) (2 * size));
-            }
+            // Enemy craft built like the hero ship (wings + flames) but with the
+            // in-game body shapes: diagonal shooters are stars, straight ones squares.
+            drawShip(g2, ex, ey, size, 225,
+                    star ? new Color(255, 205, 60) : new Color(225, 70, 70),
+                    new Color(255, 255, 255), true, star ? Body.STAR : Body.SQUARE);
         }
 
         // hero fighter: large, lower-left, diving toward the upper-right (from behind)
         drawShip(g2, playerX, playerY, 0.17 * s, 45,
-                new Color(0, 210, 220), new Color(220, 255, 255), true);
+                new Color(0, 210, 220), new Color(220, 255, 255), true, Body.TRIANGLE);
 
         // translucent backdrop behind the buttons for legibility
         if (buttonColumn != null) {
@@ -175,25 +170,48 @@ public class MainMenuPanel extends JPanel {
         }
     }
 
-    /** Five-point star (same motif as the in-game diagonal shooter). */
-    private static Path2D starShape(double cx, double cy, double rOuter) {
-        double rInner = rOuter * 0.45;
+    private enum Body { TRIANGLE, SQUARE, STAR }
+
+    /** Hull outline in the ship's local frame (nose toward -y, centred at origin). */
+    private static Path2D hullFor(Body type, double l, double wdt) {
         Path2D p = new Path2D.Double();
-        for (int i = 0; i < 10; i++) {
-            double rr = (i % 2 == 0) ? rOuter : rInner;
-            double ang = -Math.PI / 2 + i * Math.PI / 5;
-            double px = cx + rr * Math.cos(ang);
-            double py = cy + rr * Math.sin(ang);
-            if (i == 0) p.moveTo(px, py);
-            else p.lineTo(px, py);
+        switch (type) {
+            case SQUARE: {
+                double h = l * 0.85;
+                p.moveTo(-h, -h);
+                p.lineTo(h, -h);
+                p.lineTo(h, h);
+                p.lineTo(-h, h);
+                p.closePath();
+                return p;
+            }
+            case STAR: {
+                double rInner = l * 0.45;
+                for (int i = 0; i < 10; i++) {
+                    double rr = (i % 2 == 0) ? l : rInner;
+                    double ang = -Math.PI / 2 + i * Math.PI / 5;
+                    double px = rr * Math.cos(ang);
+                    double py = rr * Math.sin(ang);
+                    if (i == 0) p.moveTo(px, py);
+                    else p.lineTo(px, py);
+                }
+                p.closePath();
+                return p;
+            }
+            case TRIANGLE:
+            default:
+                p.moveTo(0, -l);            // nose
+                p.lineTo(-wdt, l * 0.55);   // left tail corner
+                p.lineTo(0, l * 0.20);      // tail notch
+                p.lineTo(wdt, l * 0.55);    // right tail corner
+                p.closePath();
+                return p;
         }
-        p.closePath();
-        return p;
     }
 
     /** Draws a stylised ship centred at (cx,cy), nose rotated to {@code angleDeg}. */
     private void drawShip(Graphics2D g2, double cx, double cy, double size,
-                          double angleDeg, Color body, Color accent, boolean flames) {
+                          double angleDeg, Color body, Color accent, boolean flames, Body type) {
         AffineTransform old = g2.getTransform();
         g2.translate(cx, cy);
         g2.rotate(Math.toRadians(angleDeg));
@@ -201,12 +219,7 @@ public class MainMenuPanel extends JPanel {
         double l = size;
         double wdt = size * 0.55;
 
-        Path2D hull = new Path2D.Double();
-        hull.moveTo(0, -l);            // nose
-        hull.lineTo(-wdt, l * 0.55);   // left tail corner
-        hull.lineTo(0, l * 0.20);      // tail notch
-        hull.lineTo(wdt, l * 0.55);    // right tail corner
-        hull.closePath();
+        Path2D hull = hullFor(type, l, wdt);
 
         // wings
         Path2D wings = new Path2D.Double();
