@@ -16,9 +16,11 @@ import java.awt.Dimension;
 public class App extends JFrame {
 
     public static final String CARD_MENU = "menu";
+    public static final String CARD_GAME = "game";
 
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
+    private GamePanel gamePanel;
 
     public App() {
         super(GameConstants.TITLE);
@@ -41,8 +43,19 @@ public class App extends JFrame {
     }
 
     void startNewGame() {
-        // TODO: swap in the game panel and start a run.
-        JOptionPane.showMessageDialog(this, "Nowa gra — w przygotowaniu.");
+        if (gamePanel != null) {
+            gamePanel.stop();
+            root.remove(gamePanel);
+        }
+        gamePanel = new GamePanel(this);
+        root.add(gamePanel, CARD_GAME);
+        cards.show(root, CARD_GAME);
+        gamePanel.start();
+    }
+
+    public void returnToMenu() {
+        if (gamePanel != null) gamePanel.stop();
+        cards.show(root, CARD_MENU);
     }
 
     void showLeaderboard() {

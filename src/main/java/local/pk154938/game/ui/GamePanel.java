@@ -1,0 +1,235 @@
+package local.pk154938.game.ui;
+
+import local.pk154938.game.engine.GameEngine;
+import local.pk154938.game.engine.GameState;
+import local.pk154938.game.engine.InputState;
+import local.pk154938.game.model.Bullet;
+import local.pk154938.game.model.DiagonalShooter;
+import local.pk154938.game.model.Enemy;
+import local.pk154938.game.model.Player;
+
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
+import javax.swing.InputMap;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.KeyStroke;
+import javax.swing.Timer;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.geom.Path2D;
+import java.util.Random;
+
+import static local.pk154938.game.config.GameConstants.FPS;
+import static local.pk154938.game.config.GameConstants.VIRTUAL_HEIGHT;
+import static local.pk154938.game.config.GameConstants.VIRTUAL_WIDTH;
+
+/**
+ * Renders and drives a single run. The game loop is a Swing {@link Timer} on the
+ * EDT; each tick advances the {@link GameEngine} and repaints. All drawing is
+ * done in the fixed virtual resolution and scaled to the panel with a preserved
+ * aspect ratio (letterboxed), so every element scales automatically.
+ */
+public class GamePanel extends JPanel {
+
+    private static final int SCROLL_SPEED = 2;
+    private static final int STAR_COUNT = 70;
+
+    private final App app;
+    private final GameEngine engine = new GameEngine();
+    private final InputState input = new InputState();
+    private final Timer timer;
+
+    private final int[] starX = new int[STAR_COUNT];
+    private final int[] starY = new int[STAR_COUNT];
+    private int scroll = 0;
+    private int frame = 0;
+
+    public GamePanel(App app) {
+        this.app = app;
+        setBackground(Color.BLACK);
+        setFocusable(true);
+
+        Random r = new Random(12345);
+        for (int i = 0; i < STAR_COUNT; i++) {
+            starX[i] = r.nextInt(VIRTUAL_WIDTH);
+            starY[i] = r.nextInt(VIRTUAL_HEIGHT);
+        }
+
+        bindKeys();
+        timer = new Timer(1000 / FPS, e -> onTick());
+    }
+
+    public void start() {
+        timer.start();
+        requestFocusInWindow();
+    }
+
+    public void stop() {
+        timer.stop();
+    }
+
+    private void onTick() {
+        engine.tick(input);
+        scroll = (scroll + SCROLL_SPEED) % VIRTUAL_HEIGHT;
+        frame++;
+        repaint();
+        if (engine.getState().isGameOver()) {
+            timer.stop();
+        }
+    }
+
+    // ---------- input ----------
+
+    private void bindKeys() {
+        bindHold("W", () -> input.up = true, () -> input.up = false);
+        bindHold("S", () -> input.down = true, () -> input.down = false);
+        bindHold("A", () -> input.left = true, () -> input.left = false);
+        bindHold("D", () -> input.right = true, () -> input.right = false);
+        bindHold("SPACE", () -> input.firing = true, () -> input.firing = false);
+        bindPress("ENTER", () -> {
+            if (engine.getState().isGameOver()) app.returnToMenu();
+        });
+    }
+
+    private void bindHold(String key, Runnable onPress, Runnable onRelease) {
+        InputMap im = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = getActionMap();
+        im.put(KeyStroke.getKeyStroke("pressed " + key), key + "_press");
+        im.put(KeyStroke.getKeyStroke("released " + key), key + "_release");
+        am.put(key + "_press", action(onPress));
+        am.put(key + "_release", action(onRelease));
+    }
+
+    private void bindPress(String key, Runnable onPress) {
+        InputMap im = getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        getActionMap().put(key + "_press", action(onPress));
+        im.put(KeyStroke.getKeyStroke("pressed " + key), key + "_press");
+    }
+
+    private static AbstractAction action(Runnable r) {
+        return new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                r.run();
+            }
+        };
+    }
+
+    // ---------- rendering ----------
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        g2.setColor(Color.BLACK);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+
+        double scale = Math.min(getWidth() / (double) VIRTUAL_WIDTH,
+                getHeight() / (double) VIRTUAL_HEIGHT);
+        double offX = (getWidth() - VIRTUAL_WIDTH * scale) / 2.0;
+        double offY = (getHeight() - VIRTUAL_HEIGHT * scale) / 2.0;
+        g2.translate(offX, offY);
+        g2.scale(scale, scale);
+        g2.setClip(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+
+        drawBackground(g2);
+        GameState state = engine.getState();
+        drawEntities(g2, state);
+        drawHud(g2, state);
+        if (state.isGameOver()) drawGameOver(g2, state);
+
+        g2.dispose();
+    }
+
+    private void drawBackground(Graphics2D g2) {
+        g2.setColor(new Color(30, 30, 45));
+        g2.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+        g2.setColor(new Color(90, 90, 120));
+        for (int i = 0; i < STAR_COUNT; i++) {
+            int y = (starY[i] + scroll) % VIRTUAL_HEIGHT;
+            g2.fillRect(starX[i], y, 2, 2);
+        }
+    }
+
+    private void drawEntities(Graphics2D g2, GameState state) {
+        // bullets
+        for (Bullet b : state.getBullets()) {
+            g2.setColor(b.isFromPlayer() ? Color.WHITE : new Color(255, 140, 0));
+            double r = b.getRadius();
+            g2.fillOval((int) (b.getX() - r), (int) (b.getY() - r), (int) (2 * r), (int) (2 * r));
+        }
+        // enemies
+        for (Enemy e : state.getEnemies()) {
+            if (e instanceof DiagonalShooter) {
+                g2.setColor(new Color(255, 215, 0));
+                g2.fill(star(e.getX(), e.getY(), e.getRadius()));
+            } else {
+                g2.setColor(new Color(220, 60, 60));
+                double r = e.getRadius();
+                g2.fillRect((int) (e.getX() - r), (int) (e.getY() - r), (int) (2 * r), (int) (2 * r));
+            }
+        }
+        // player (triangle), blinking while invulnerable
+        Player p = state.getPlayer();
+        boolean blinkHidden = p.isInvulnerable() && (frame / 4) % 2 == 0;
+        if (!blinkHidden) {
+            g2.setColor(new Color(0, 220, 220));
+            g2.fill(triangle(p.getX(), p.getY(), p.getRadius()));
+        }
+    }
+
+    private void drawHud(Graphics2D g2, GameState state) {
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
+        g2.drawString("Wynik: " + state.getScore(), 12, 26);
+        g2.drawString("Czas: " + state.getElapsedSeconds() + " s", 12, 48);
+        g2.drawString("HP: " + state.getPlayer().getHp(), 12, 70);
+    }
+
+    private void drawGameOver(Graphics2D g2, GameState state) {
+        g2.setColor(new Color(0, 0, 0, 170));
+        g2.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+        g2.setColor(Color.WHITE);
+        g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 40));
+        drawCentered(g2, "KONIEC GRY", VIRTUAL_HEIGHT / 2 - 40);
+        g2.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 22));
+        drawCentered(g2, "Wynik: " + state.getFinalScore(), VIRTUAL_HEIGHT / 2);
+        drawCentered(g2, "Enter — powrót do menu", VIRTUAL_HEIGHT / 2 + 36);
+    }
+
+    private void drawCentered(Graphics2D g2, String text, int y) {
+        int w = g2.getFontMetrics().stringWidth(text);
+        g2.drawString(text, (VIRTUAL_WIDTH - w) / 2, y);
+    }
+
+    private static Path2D triangle(double cx, double cy, double r) {
+        Path2D p = new Path2D.Double();
+        p.moveTo(cx, cy - r);
+        p.lineTo(cx - r, cy + r);
+        p.lineTo(cx + r, cy + r);
+        p.closePath();
+        return p;
+    }
+
+    private static Path2D star(double cx, double cy, double rOuter) {
+        double rInner = rOuter * 0.45;
+        Path2D p = new Path2D.Double();
+        for (int i = 0; i < 10; i++) {
+            double rr = (i % 2 == 0) ? rOuter : rInner;
+            double ang = -Math.PI / 2 + i * Math.PI / 5;
+            double px = cx + rr * Math.cos(ang);
+            double py = cy + rr * Math.sin(ang);
+            if (i == 0) p.moveTo(px, py);
+            else p.lineTo(px, py);
+        }
+        p.closePath();
+        return p;
+    }
+}
