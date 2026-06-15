@@ -160,11 +160,15 @@ public class MainMenuPanel extends JPanel {
         if (len < 1) return;
         double ux = dx / len;
         double uy = dy / len;
+        double perpX = -uy;          // unit vector perpendicular to the path
+        double perpY = ux;
+        double seed = ex * 0.13 + ey * 0.07; // per-enemy, stable across repaints
         g2.setColor(new Color(255, 150, 40, 160));
         for (int k = 1; k <= 7; k++) {
-            double t = 0.07 * k;
-            double bx = ex + ux * len * t;
-            double by = ey + uy * len * t;
+            double t = 0.07 * k + 0.02 * Math.sin(k * 2.7 + seed);   // uneven spacing
+            double spread = 22 * Math.sin(k * 1.9 + seed);           // scatter off the line
+            double bx = ex + ux * len * t + perpX * spread;
+            double by = ey + uy * len * t + perpY * spread;
             double r = Math.max(2.0, 5.0 - 0.4 * k); // closer to enemy = a touch bigger
             g2.fillOval((int) (bx - r), (int) (by - r), (int) (2 * r), (int) (2 * r));
         }
