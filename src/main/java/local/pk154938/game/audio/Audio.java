@@ -165,7 +165,7 @@ public final class Audio {
                 {E4, G4, A4, C5, B4, A4, G4, REST, A4, B4, C5, D5, C5, A4, REST, REST},
                 {D5, C5, B4, A4, G4, A4, B4, REST, A4, G4, E4, G4, A4, REST, REST, REST},
         };
-        return buildTune(sections, 175, 0.16);
+        return buildTune(sections, 175, 0.26);
     }
 
     private static byte[] buildTune(double[][] sections, int noteMs, double vol) {
