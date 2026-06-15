@@ -45,4 +45,21 @@ public final class GameConstants {
     // ---- Scoring ----
     public static final int SCORE_STRAIGHT = 50;
     public static final int SCORE_DIAGONAL = 150;
+
+    // ---- Spawning & difficulty ----
+    // Each interval = floor + (base − floor)·factor, factor = 1 → 0 over the ramp,
+    // then multiplied by a random ±20% band. Difficulty ramps fast for demos.
+    public static final double STRAIGHT_SPAWN_BASE_MS = 1500;
+    public static final double STRAIGHT_SPAWN_FLOOR_MS = 300;
+    public static final double DIAGONAL_SPAWN_BASE_MS = 3000;
+    public static final double DIAGONAL_SPAWN_FLOOR_MS = 700;
+    public static final double ENEMY_SHOT_BASE_MS = 1800;
+    public static final double ENEMY_SHOT_FLOOR_MS = 500;
+    public static final double DIFFICULTY_RAMP_SECONDS = 60; // time to reach the floors
+    public static final double INTERVAL_RANDOM_MIN = 0.80;
+    public static final double INTERVAL_RANDOM_MAX = 1.20;
+
+    // ---- On-screen caps ----
+    public static final int MAX_ENEMIES = 12;
+    public static final int MAX_BULLETS = 200;
 }
