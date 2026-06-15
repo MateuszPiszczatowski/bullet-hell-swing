@@ -10,15 +10,22 @@ import local.pk154938.game.model.Player;
 
 import javax.swing.AbstractAction;
 import javax.swing.ActionMap;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.InputMap;
+import javax.swing.JButton;
 import javax.swing.JComponent;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridBagLayout;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.geom.Path2D;
@@ -48,17 +55,23 @@ public class GamePanel extends JPanel {
     private final int[] starY = new int[STAR_COUNT];
     private int scroll = 0;
     private int frame = 0;
+    private boolean paused = false;
+    private final JPanel pauseOverlay;
 
     public GamePanel(App app) {
         this.app = app;
         setBackground(Color.BLACK);
         setFocusable(true);
+        setLayout(new BorderLayout());
 
         Random r = new Random(12345);
         for (int i = 0; i < STAR_COUNT; i++) {
             starX[i] = r.nextInt(VIRTUAL_WIDTH);
             starY[i] = r.nextInt(VIRTUAL_HEIGHT);
         }
+
+        pauseOverlay = buildPauseOverlay();
+        add(pauseOverlay, BorderLayout.CENTER);
 
         bindKeys();
         timer = new Timer(1000 / FPS, e -> onTick());
@@ -83,6 +96,77 @@ public class GamePanel extends JPanel {
         }
     }
 
+    // ---------- pause ----------
+
+    private void togglePause() {
+        if (engine.getState().isGameOver()) return;
+        if (paused) resume();
+        else pause();
+    }
+
+    private void pause() {
+        paused = true;
+        input.clear();
+        timer.stop();
+        pauseOverlay.setVisible(true);
+        repaint();
+    }
+
+    private void resume() {
+        paused = false;
+        pauseOverlay.setVisible(false);
+        timer.start();
+        requestFocusInWindow();
+    }
+
+    private void exitFromPause() {
+        int score = engine.getState().getScore();
+        if (score > 0) {
+            int choice = JOptionPane.showConfirmDialog(this,
+                    "Masz " + score + " pkt. Na pewno wyjść?",
+                    "Wyjście z gry", JOptionPane.YES_NO_OPTION);
+            if (choice != JOptionPane.YES_OPTION) return;
+        }
+        app.returnToMenu();
+    }
+
+    private JPanel buildPauseOverlay() {
+        JPanel overlay = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                g.setColor(new Color(0, 0, 0, 170));
+                g.fillRect(0, 0, getWidth(), getHeight());
+            }
+        };
+        overlay.setOpaque(false);
+
+        JPanel column = new JPanel();
+        column.setOpaque(false);
+        column.setLayout(new BoxLayout(column, BoxLayout.Y_AXIS));
+
+        JButton resume = overlayButton("Wznów");
+        resume.addActionListener(e -> resume());
+        JButton quit = overlayButton("Wyjdź");
+        quit.addActionListener(e -> exitFromPause());
+
+        column.add(resume);
+        column.add(Box.createVerticalStrut(16));
+        column.add(quit);
+        overlay.add(column);
+
+        overlay.setVisible(false);
+        return overlay;
+    }
+
+    private static JButton overlayButton(String label) {
+        JButton button = new JButton(label);
+        button.setAlignmentX(CENTER_ALIGNMENT);
+        button.setPreferredSize(new Dimension(200, 44));
+        button.setMaximumSize(new Dimension(200, 44));
+        button.setFocusable(false);
+        return button;
+    }
+
     // ---------- input ----------
 
     private void bindKeys() {
@@ -94,6 +178,7 @@ public class GamePanel extends JPanel {
         bindPress("ENTER", () -> {
             if (engine.getState().isGameOver()) app.returnToMenu();
         });
+        bindPress("ESCAPE", this::togglePause);
     }
 
     private void bindHold(String key, Runnable onPress, Runnable onRelease) {
