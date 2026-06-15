@@ -24,12 +24,14 @@ public class App extends JFrame {
     public static final String CARD_GAME = "game";
     public static final String CARD_LEADERBOARD = "leaderboard";
     public static final String CARD_SCORE = "score";
+    public static final String CARD_CONTROLS = "controls";
 
     private final CardLayout cards = new CardLayout();
     private final JPanel root = new JPanel(cards);
     private GamePanel gamePanel;
     private LeaderboardPanel leaderboardPanel;
     private ScoreEntryPanel scoreEntryPanel;
+    private ControlsPanel controlsPanel;
 
     private DbConnection db;
     private ScoreRepository scoreRepository; // null when the DB is unavailable
@@ -146,6 +148,14 @@ public class App extends JFrame {
             return;
         }
         openLeaderboard().showPage1();
+    }
+
+    void showControls() {
+        if (controlsPanel == null) {
+            controlsPanel = new ControlsPanel(this);
+            root.add(controlsPanel, CARD_CONTROLS);
+        }
+        cards.show(root, CARD_CONTROLS);
     }
 
     private LeaderboardPanel openLeaderboard() {

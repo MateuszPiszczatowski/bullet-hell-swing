@@ -78,6 +78,8 @@ public class MainMenuPanel extends JPanel {
         column.add(Box.createVerticalStrut(16));
         column.add(menuButton("Leaderboards", e -> app.showLeaderboard()));
         column.add(Box.createVerticalStrut(16));
+        column.add(menuButton("Sterowanie", e -> app.showControls()));
+        column.add(Box.createVerticalStrut(16));
         column.add(menuButton("Wyjście", e -> app.exitGame()));
 
         this.buttonColumn = column;
