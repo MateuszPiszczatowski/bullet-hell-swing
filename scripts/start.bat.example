@@ -9,8 +9,7 @@
 :: set APP_DB_USER=root
 :: set APP_DB_PASS=
 
-:: Zależność mysql-connector-j (lib/mysql-connector-j-9.3.0.jar) musi być
-:: dostępna obok zbudowanego .jar-a (Class-Path w MANIFEST.MF wskazuje ją
-:: relatywnie do pliku wykonywalnego).
+:: Zależność mysql-connector-j jest wbudowana w artefakt .jar (fat jar),
+:: więc nic nie musi leżeć obok pliku wykonywalnego.
 
 java -jar ..\out\artifacts\ProgramowanieObiektoweProjekt_jar\ProgramowanieObiektoweProjekt.jar
