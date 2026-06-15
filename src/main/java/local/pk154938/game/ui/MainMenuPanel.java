@@ -221,15 +221,18 @@ public class MainMenuPanel extends JPanel {
 
         Path2D hull = hullFor(type, l, wdt);
 
-        // wings
+        // wings — wider on the square body so they read clearly past its corners
+        double wingRoot = (type == Body.SQUARE) ? l * 0.85 : wdt;
+        double wingSpan = (type == Body.SQUARE) ? l * 1.9 : wdt * 1.9;
+        double wingInner = (type == Body.SQUARE) ? l * 0.5 : wdt * 0.5;
         Path2D wings = new Path2D.Double();
-        wings.moveTo(-wdt, l * 0.10);
-        wings.lineTo(-wdt * 1.9, l * 0.55);
-        wings.lineTo(-wdt * 0.5, l * 0.45);
+        wings.moveTo(-wingRoot, l * 0.10);
+        wings.lineTo(-wingSpan, l * 0.55);
+        wings.lineTo(-wingInner, l * 0.45);
         wings.closePath();
-        wings.moveTo(wdt, l * 0.10);
-        wings.lineTo(wdt * 1.9, l * 0.55);
-        wings.lineTo(wdt * 0.5, l * 0.45);
+        wings.moveTo(wingRoot, l * 0.10);
+        wings.lineTo(wingSpan, l * 0.55);
+        wings.lineTo(wingInner, l * 0.45);
         wings.closePath();
 
         if (flames) {
