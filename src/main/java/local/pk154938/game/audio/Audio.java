@@ -30,6 +30,7 @@ public final class Audio {
     private static Clip playerHit;
     private static Clip playerDead;
     private static Clip enemyDead;
+    private static Clip special;
     private static Clip hover;
     private static Clip menuMusic;
     private static Clip gameMusic;
@@ -41,6 +42,7 @@ public final class Audio {
             playerHit = clip(tone(190, 140, 0.45, Wave.SQUARE));
             playerDead = clip(sweep(420, 70, 480, 0.50, Wave.SQUARE));
             enemyDead = clip(tone(1180, 50, 0.18, Wave.SQUARE));
+            special = clip(noise(300, 0.42));
             hover = clip(tone(1500, 24, 0.22, Wave.TRIANGLE));
             menuMusic = clip(menuTune());
             gameMusic = clip(gameTune());
@@ -55,6 +57,7 @@ public final class Audio {
     public static void playerHit() { play(playerHit); }
     public static void playerDestroyed() { play(playerDead); }
     public static void enemyDestroyed() { play(enemyDead); }
+    public static void special() { play(special); }
     public static void hover() { play(hover); }
 
     /** Plays the hover blip whenever the pointer enters the button. */
@@ -108,6 +111,23 @@ public final class Audio {
 
     private static byte[] tone(double freq, int ms, double vol, Wave wave) {
         return sweep(freq, freq, ms, vol, wave);
+    }
+
+    /** White-noise burst with a fast decay — a "crackle/hiss" for the bomb. */
+    private static byte[] noise(int ms, double vol) {
+        int n = (int) (SR * ms / 1000.0);
+        ByteArrayOutputStream out = new ByteArrayOutputStream(n * 2);
+        java.util.Random r = new java.util.Random(1);
+        for (int i = 0; i < n; i++) {
+            double decay = (1.0 - i / (double) n);
+            double env = decay * decay; // quadratic fade to silence
+            int v = (int) ((r.nextDouble() * 2 - 1) * vol * env * 32767);
+            if (v > 32767) v = 32767;
+            if (v < -32767) v = -32767;
+            out.write(v & 0xff);
+            out.write((v >> 8) & 0xff);
+        }
+        return out.toByteArray();
     }
 
     /** A note (optionally pitch-sweeping) with a short attack/release envelope. */

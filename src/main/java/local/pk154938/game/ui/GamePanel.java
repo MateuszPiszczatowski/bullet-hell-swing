@@ -47,7 +47,7 @@ public class GamePanel extends JPanel {
 
     private static final int SCROLL_SPEED = 2;
     private static final int STAR_COUNT = 70;
-    private static final int FLASH_TICKS = 40;
+    private static final int FLASH_TICKS = 26;
 
     private final App app;
     private final GameEngine engine = new GameEngine();
@@ -98,7 +98,10 @@ public class GamePanel extends JPanel {
         if (ev.enemiesDestroyed > 0) Audio.enemyDestroyed();
         if (ev.playerDestroyed) Audio.playerDestroyed();
         else if (ev.playerHit) Audio.playerHit();
-        if (ev.specialUsed) flashTimer = FLASH_TICKS;
+        if (ev.specialUsed) {
+            flashTimer = FLASH_TICKS;
+            Audio.special();
+        }
 
         scroll = (scroll + SCROLL_SPEED) % VIRTUAL_HEIGHT;
         frame++;
