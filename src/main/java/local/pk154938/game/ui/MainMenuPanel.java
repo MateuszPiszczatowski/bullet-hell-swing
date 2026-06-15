@@ -161,12 +161,12 @@ public class MainMenuPanel extends JPanel {
         double ux = dx / len;
         double uy = dy / len;
         g2.setColor(new Color(255, 150, 40, 160));
-        for (int k = 1; k <= 3; k++) {
-            double t = 0.10 * k;
+        for (int k = 1; k <= 7; k++) {
+            double t = 0.07 * k;
             double bx = ex + ux * len * t;
             double by = ey + uy * len * t;
-            int r = 4 - k; // closer to enemy = a touch bigger
-            g2.fillOval((int) (bx - r), (int) (by - r), 2 * r, 2 * r);
+            double r = Math.max(2.0, 5.0 - 0.4 * k); // closer to enemy = a touch bigger
+            g2.fillOval((int) (bx - r), (int) (by - r), (int) (2 * r), (int) (2 * r));
         }
     }
 
