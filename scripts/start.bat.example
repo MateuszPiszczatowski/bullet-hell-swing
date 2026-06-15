@@ -1,0 +1,16 @@
+@echo off
+:: SZABLON STARTOWY - Skopiuj ten plik jako start.bat i dostosuj parametry.
+
+:: Parametry połączenia z bazą MySQL (każdy ma sensowny default w kodzie).
+:: Baza danych zostanie utworzona automatycznie, jeśli nie istnieje.
+:: set APP_DB_HOST=localhost
+:: set APP_DB_PORT=3306
+:: set APP_DB_NAME=arcade
+:: set APP_DB_USER=root
+:: set APP_DB_PASS=
+
+:: Zależność mysql-connector-j (lib/mysql-connector-j-9.3.0.jar) musi być
+:: dostępna obok zbudowanego .jar-a (Class-Path w MANIFEST.MF wskazuje ją
+:: relatywnie do pliku wykonywalnego).
+
+java -jar ..\out\artifacts\ProgramowanieObiektoweProjekt_jar\ProgramowanieObiektoweProjekt.jar
