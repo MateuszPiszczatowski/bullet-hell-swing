@@ -298,7 +298,9 @@ public class GamePanel extends JPanel {
     }
 
     private void drawHud(Graphics2D g2, GameState state) {
-        g2.setColor(Color.WHITE);
+        // Slightly translucent so enemies stay faintly visible behind the HUD.
+        Color hudText = new Color(255, 255, 255, 185);
+        g2.setColor(hudText);
         g2.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 18));
         g2.drawString("Wynik: " + state.getScore(), 12, 26);
         g2.drawString("Czas: " + state.getElapsedSeconds() + " s", 12, 48);
@@ -307,10 +309,10 @@ public class GamePanel extends JPanel {
         // Special-ability indicator: empty box, filled when a charge is held.
         g2.drawString("Specjał:", 12, 92);
         int ix = 92, iy = 80, is = 14;
-        g2.setColor(Color.WHITE);
+        g2.setColor(hudText);
         g2.drawRect(ix, iy, is, is);
         if (state.isSpecialAvailable()) {
-            g2.setColor(new Color(0, 220, 220));
+            g2.setColor(new Color(0, 220, 220, 185));
             g2.fillRect(ix + 3, iy + 3, is - 5, is - 5);
         }
     }
