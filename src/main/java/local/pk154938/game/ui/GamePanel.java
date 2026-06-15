@@ -33,7 +33,7 @@ import java.awt.event.ActionEvent;
 import java.awt.geom.Path2D;
 import java.util.Random;
 
-import static local.pk154938.game.config.GameConstants.FPS;
+import static local.pk154938.game.config.GameConstants.RENDER_FPS;
 import static local.pk154938.game.config.GameConstants.VIRTUAL_HEIGHT;
 import static local.pk154938.game.config.GameConstants.VIRTUAL_WIDTH;
 
@@ -78,7 +78,7 @@ public class GamePanel extends JPanel {
         add(pauseOverlay, BorderLayout.CENTER);
 
         bindKeys();
-        timer = new Timer(1000 / FPS, e -> onTick());
+        timer = new Timer(1000 / RENDER_FPS, e -> onTick());
     }
 
     public void start() {

@@ -15,8 +15,20 @@ public final class GameConstants {
     public static final int VIRTUAL_WIDTH = 600;
     public static final int VIRTUAL_HEIGHT = 800;
 
-    /** Target frames/updates per second for the game loop. */
+    /**
+     * Logical simulation rate used for all timing maths (tick-count constants,
+     * ms→ticks conversions, the difficulty ramp, the on-screen clock). Kept at 60
+     * so the gameplay stays tuned as before.
+     */
     public static final int FPS = 60;
+
+    /**
+     * Actual game-loop / render rate. The Swing Timer fires this many times per
+     * second. Running the 60-tuned simulation at 30 updates/s makes the whole game
+     * advance at roughly half wall-clock speed (a deliberate ~2× slow-mo) while
+     * rendering fewer frames.
+     */
+    public static final int RENDER_FPS = 30;
 
     // ---- Player ----
     public static final double PLAYER_RADIUS = 14;
