@@ -37,7 +37,7 @@ public final class Audio {
 
     static {
         try {
-            shoot = clip(sweep(720, 480, 70, 0.30, Wave.SQUARE));
+            shoot = clip(sweep(720, 480, 70, 0.18, Wave.SQUARE));
             playerHit = clip(tone(190, 140, 0.45, Wave.SQUARE));
             playerDead = clip(sweep(420, 70, 480, 0.50, Wave.SQUARE));
             enemyDead = clip(tone(1180, 50, 0.18, Wave.SQUARE));
