@@ -174,6 +174,7 @@ public class GamePanel extends JPanel {
         button.setPreferredSize(new Dimension(200, 44));
         button.setMaximumSize(new Dimension(200, 44));
         button.setFocusable(false);
+        Audio.attachHover(button);
         return button;
     }
 

@@ -1,5 +1,7 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
+
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -85,6 +87,7 @@ public class ScoreEntryPanel extends JPanel {
         b.setMaximumSize(new Dimension(220, 44));
         b.setPreferredSize(new Dimension(220, 44));
         b.setFocusable(false);
+        Audio.attachHover(b);
         return b;
     }
 

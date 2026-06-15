@@ -1,5 +1,6 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
 import local.pk154938.game.config.GameConstants;
 import local.pk154938.game.persistence.DbConnection;
 import local.pk154938.game.persistence.JdbcScoreRepository;
@@ -53,6 +54,8 @@ public class App extends JFrame {
 
         pack();
         setLocationRelativeTo(null);
+
+        Audio.playMenuMusic();
     }
 
     private void connectDatabase() {
@@ -94,10 +97,12 @@ public class App extends JFrame {
         root.add(gamePanel, CARD_GAME);
         cards.show(root, CARD_GAME);
         gamePanel.start();
+        Audio.playGameMusic();
     }
 
     public void returnToMenu() {
         if (gamePanel != null) gamePanel.stop();
+        Audio.playMenuMusic();
         cards.show(root, CARD_MENU);
     }
 
@@ -108,6 +113,7 @@ public class App extends JFrame {
      */
     public void finishRun(int finalScore) {
         if (gamePanel != null) gamePanel.stop();
+        Audio.playMenuMusic();
         if (finalScore <= 0) {
             cards.show(root, CARD_MENU);
             return;
@@ -167,6 +173,7 @@ public class App extends JFrame {
     }
 
     void exitGame() {
+        Audio.stopMusic();
         if (db != null) db.close();
         dispose();
         System.exit(0);

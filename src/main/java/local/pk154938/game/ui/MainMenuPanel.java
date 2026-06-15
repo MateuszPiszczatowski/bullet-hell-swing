@@ -1,5 +1,7 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
+
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -93,6 +95,7 @@ public class MainMenuPanel extends JPanel {
         button.setMaximumSize(BUTTON_SIZE);
         button.setFocusable(false);
         button.addActionListener(action);
+        Audio.attachHover(button);
         return button;
     }
 

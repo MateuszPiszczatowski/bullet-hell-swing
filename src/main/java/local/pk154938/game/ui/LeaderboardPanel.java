@@ -1,5 +1,6 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
 import local.pk154938.game.model.ScoreEntry;
 import local.pk154938.game.persistence.ScoreRepository;
 
@@ -78,6 +79,7 @@ public class LeaderboardPanel extends JPanel {
         JPanel topBar = new JPanel(new BorderLayout());
         JButton back = new JButton("← Powrót do menu");
         back.addActionListener(e -> app.showCard(App.CARD_MENU));
+        Audio.attachHover(back);
         topBar.add(back, BorderLayout.WEST);
         JLabel title = new JLabel("LEADERBOARDS", SwingConstants.CENTER);
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));

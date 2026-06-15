@@ -1,5 +1,7 @@
 package local.pk154938.game.ui;
 
+import local.pk154938.game.audio.Audio;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -36,6 +38,7 @@ public class ControlsPanel extends JPanel {
         JPanel topBar = new JPanel(new BorderLayout());
         JButton back = new JButton("← Powrót do menu");
         back.addActionListener(e -> app.showCard(App.CARD_MENU));
+        Audio.attachHover(back);
         topBar.add(back, BorderLayout.WEST);
         add(topBar, BorderLayout.NORTH);
 
