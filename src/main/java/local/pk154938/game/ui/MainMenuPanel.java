@@ -123,9 +123,16 @@ public class MainMenuPanel extends JPanel {
             double size = e[2] * s;
             boolean star = e[3] > 0.5;
             drawEnemyTracer(g2, ex, ey, playerX, playerY);
-            drawShip(g2, ex, ey, size, 225,
-                    star ? new Color(255, 205, 60) : new Color(225, 70, 70),
-                    new Color(255, 255, 255), false);
+            // Match the in-game shapes: diagonal shooters are yellow stars,
+            // straight shooters are red squares.
+            if (star) {
+                g2.setColor(new Color(255, 205, 60));
+                g2.fill(starShape(ex, ey, size));
+            } else {
+                g2.setColor(new Color(225, 70, 70));
+                g2.fillRect((int) (ex - size), (int) (ey - size),
+                        (int) (2 * size), (int) (2 * size));
+            }
         }
 
         // hero fighter: large, lower-left, diving toward the upper-right (from behind)
@@ -161,6 +168,22 @@ public class MainMenuPanel extends JPanel {
             int r = 4 - k; // closer to enemy = a touch bigger
             g2.fillOval((int) (bx - r), (int) (by - r), 2 * r, 2 * r);
         }
+    }
+
+    /** Five-point star (same motif as the in-game diagonal shooter). */
+    private static Path2D starShape(double cx, double cy, double rOuter) {
+        double rInner = rOuter * 0.45;
+        Path2D p = new Path2D.Double();
+        for (int i = 0; i < 10; i++) {
+            double rr = (i % 2 == 0) ? rOuter : rInner;
+            double ang = -Math.PI / 2 + i * Math.PI / 5;
+            double px = cx + rr * Math.cos(ang);
+            double py = cy + rr * Math.sin(ang);
+            if (i == 0) p.moveTo(px, py);
+            else p.lineTo(px, py);
+        }
+        p.closePath();
+        return p;
     }
 
     /** Draws a stylised ship centred at (cx,cy), nose rotated to {@code angleDeg}. */
