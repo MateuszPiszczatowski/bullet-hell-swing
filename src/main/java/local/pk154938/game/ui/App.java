@@ -118,7 +118,7 @@ public class App extends JFrame {
             cards.show(root, CARD_MENU);
             return;
         }
-        if (scoreRepository == null) {
+        if (getScoreRepository() == null) {
             JOptionPane.showMessageDialog(this,
                     "Baza danych jest niedostępna — wynik (" + finalScore
                             + ") nie został zapisany.",
@@ -135,8 +135,8 @@ public class App extends JFrame {
     /** Saves a score, then shows the leaderboard at that entry's page. */
     public void saveScore(String code, int finalScore) {
         try {
-            long id = scoreRepository.save(code, finalScore);
-            int rank = scoreRepository.globalRankOf(id);
+            long id = getScoreRepository().save(code, finalScore);
+            int rank = getScoreRepository().globalRankOf(id);
             openLeaderboard().showForRank(rank, id);
         } catch (RuntimeException e) {
             JOptionPane.showMessageDialog(this,
@@ -147,7 +147,7 @@ public class App extends JFrame {
     }
 
     void showLeaderboard() {
-        if (scoreRepository == null) {
+        if (getScoreRepository() == null) {
             JOptionPane.showMessageDialog(this,
                     "Baza danych jest niedostępna — lista najlepszych nie jest dostępna.",
                     "Leaderboards", JOptionPane.INFORMATION_MESSAGE);
@@ -166,7 +166,7 @@ public class App extends JFrame {
 
     private LeaderboardPanel openLeaderboard() {
         if (leaderboardPanel != null) root.remove(leaderboardPanel);
-        leaderboardPanel = new LeaderboardPanel(this, scoreRepository);
+        leaderboardPanel = new LeaderboardPanel(this, getScoreRepository());
         root.add(leaderboardPanel, CARD_LEADERBOARD);
         cards.show(root, CARD_LEADERBOARD);
         return leaderboardPanel;

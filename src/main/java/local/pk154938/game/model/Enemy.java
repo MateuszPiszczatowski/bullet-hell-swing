@@ -41,7 +41,7 @@ public abstract class Enemy extends Entity {
     // ---- firing schedule (engine-managed) ----
     public void setShotTimer(int ticks) { this.shotTimer = ticks; }
     public void decShotTimer() { if (shotTimer > 0) shotTimer--; }
-    public boolean isReadyToFire() { return !entering && shotTimer <= 0; }
+    public boolean isReadyToFire() { return !isEntering() && shotTimer <= 0; }
 
     // ---- per-type behaviour ----
     protected abstract void move();
