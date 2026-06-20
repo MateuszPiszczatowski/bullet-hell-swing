@@ -33,7 +33,7 @@ import java.awt.event.ActionEvent;
 import java.awt.geom.Path2D;
 import java.util.Random;
 
-import static local.pk154938.game.config.GameConstants.RENDER_FPS;
+import static local.pk154938.game.config.GameConstants.FPS;
 import static local.pk154938.game.config.GameConstants.VIRTUAL_HEIGHT;
 import static local.pk154938.game.config.GameConstants.VIRTUAL_WIDTH;
 
@@ -45,7 +45,7 @@ import static local.pk154938.game.config.GameConstants.VIRTUAL_WIDTH;
  */
 public class GamePanel extends JPanel {
 
-    private static final int SCROLL_SPEED = 2;
+    private static final double SCROLL_SPEED = 1.4;
     private static final int STAR_COUNT = 70;
     private static final int FLASH_TICKS = 26;
 
@@ -56,7 +56,7 @@ public class GamePanel extends JPanel {
 
     private final int[] starX = new int[STAR_COUNT];
     private final int[] starY = new int[STAR_COUNT];
-    private int scroll = 0;
+    private double scroll = 0;
     private int frame = 0;
     private int flashTimer = 0;
     private boolean paused = false;
@@ -78,7 +78,7 @@ public class GamePanel extends JPanel {
         add(pauseOverlay, BorderLayout.CENTER);
 
         bindKeys();
-        timer = new Timer(1000 / RENDER_FPS, e -> onTick());
+        timer = new Timer(1000 / FPS, e -> onTick());
     }
 
     public void start() {
@@ -267,7 +267,7 @@ public class GamePanel extends JPanel {
         g2.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
         g2.setColor(new Color(90, 90, 120));
         for (int i = 0; i < STAR_COUNT; i++) {
-            int y = (starY[i] + scroll) % VIRTUAL_HEIGHT;
+            int y = (int) ((starY[i] + scroll) % VIRTUAL_HEIGHT);
             g2.fillRect(starX[i], y, 2, 2);
         }
     }

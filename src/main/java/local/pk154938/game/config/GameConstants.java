@@ -16,23 +16,20 @@ public final class GameConstants {
     public static final int VIRTUAL_HEIGHT = 800;
 
     /**
-     * Logical simulation rate used for all timing maths (tick-count constants,
-     * ms→ticks conversions, the difficulty ramp, the on-screen clock). Kept at 60
-     * so the gameplay stays tuned as before.
+     * Simulation and render rate in one: the Swing Timer fires this many times
+     * per second and each fire advances the simulation by exactly one tick. Used
+     * for all timing maths (tick-count constants, ms→ticks conversions, the
+     * difficulty ramp, and the on-screen clock — which therefore counts real
+     * seconds).
+     *
+     * The calmer, less hectic pace comes from the movement-speed constants below
+     * (set to ~70% of their original values), not from throttling this rate.
      */
     public static final int FPS = 60;
 
-    /**
-     * Actual game-loop / render rate. The Swing Timer fires this many times per
-     * second. Running the 60-tuned simulation at 30 updates/s makes the whole game
-     * advance at roughly half wall-clock speed (a deliberate ~2× slow-mo) while
-     * rendering fewer frames.
-     */
-    public static final int RENDER_FPS = 30;
-
     // ---- Player ----
     public static final double PLAYER_RADIUS = 14;
-    public static final double PLAYER_SPEED = 5;          // px per tick
+    public static final double PLAYER_SPEED = 3.5;        // px per tick (70% of original 5)
     public static final int PLAYER_START_HP = 3;
     public static final int PLAYER_MAX_HP = 10;
     public static final int HP_HEAL_EVERY_POINTS = 1000;  // +1 HP per this many points
@@ -41,18 +38,18 @@ public final class GameConstants {
 
     // ---- Bullets ----
     public static final double BULLET_RADIUS = 4;
-    public static final double PLAYER_BULLET_SPEED = 10;  // px per tick (upward)
-    public static final double ENEMY_BULLET_SPEED = 5;    // px per tick
+    public static final double PLAYER_BULLET_SPEED = 7;   // px per tick, upward (70% of original 10)
+    public static final double ENEMY_BULLET_SPEED = 3.5;  // px per tick (70% of original 5)
 
     // ---- Enemies ----
     public static final double ENEMY_RADIUS = 16;
-    public static final double ENEMY_ENTRY_SPEED = 3;     // descend speed until in position
-    public static final double STRAIGHT_PATROL_SPEED = 2.5;   // left-right speed
+    public static final double ENEMY_ENTRY_SPEED = 2.1;   // descend speed until in position (70% of original 3)
+    public static final double STRAIGHT_PATROL_SPEED = 1.75;  // left-right speed (70% of original 2.5)
     public static final double STRAIGHT_HOME_Y = 120;     // patrol height
     public static final double DIAGONAL_AMPLITUDE_X = 180; // figure-eight half-width
     public static final double DIAGONAL_AMPLITUDE_Y = 50;  // figure-eight half-height
     public static final double DIAGONAL_HOME_Y = 90;       // figure-eight centre height
-    public static final double DIAGONAL_SPEED = 0.03;      // radians per tick
+    public static final double DIAGONAL_SPEED = 0.021;     // radians per tick (70% of original 0.03)
 
     // ---- Scoring ----
     public static final int SCORE_STRAIGHT = 50;
