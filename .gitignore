@@ -35,3 +35,6 @@ bin/
 
 ### Local (per-machine launch script with secrets) ###
 /scripts/start.bat
+
+### Course materials (sprawozdania, diagramy, archiwa) ###
+Studiowe/
