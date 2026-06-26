@@ -62,6 +62,8 @@ IntelliJ project (no Maven/Gradle). The connector is in `lib/`; the manifest dec
 2. Run `java -jar <artifact>.jar` (or `scripts/start.bat`).
 3. **MySQL is needed only for the leaderboard** - the database `arcade` and its table are created automatically (parameters via `APP_DB_*`). Without a database the game still runs in **offline mode** (it warns and disables score saving / the leaderboard). `scripts/seed_leaderboard.sql` provides sample leaderboard data.
 
+**TODO:** migrate the manual `javac` / `lib/*.jar` build to a build tool (**Maven** or **Gradle**) for declarative dependency management and reproducible, one-command builds - this would also remove the vendored JDBC connector jar from the repo.
+
 > Running from the packaged jar is smoother than under a debugger - the per-tick loop ties the pace to the frame rate.
 
 ### Accepted simplifications
@@ -127,6 +129,8 @@ Projekt IntelliJ (bez Mavena/Gradle). Konektor jest w `lib/`; manifest deklaruje
 1. Zbuduj artefakt fat jar (IntelliJ: *Build → Build Artifacts*) albo skompiluj `src/main/java` z `lib/mysql-connector-j-9.3.0.jar` i spakuj jar zawierający tę zależność.
 2. Uruchom `java -jar <artefakt>.jar` (lub `scripts/start.bat`).
 3. **MySQL jest potrzebny tylko dla leaderboarda** - baza `arcade` i jej tabela tworzą się automatycznie (parametry przez `APP_DB_*`). Bez bazy gra i tak działa w **trybie offline** (ostrzega i wyłącza zapis/listę wyników). `scripts/seed_leaderboard.sql` dostarcza przykładowe dane leaderboarda.
+
+**TODO:** migracja ręcznego budowania (`javac` / `lib/*.jar`) na narzędzie budujące (**Maven** lub **Gradle**) - deklaratywne zarządzanie zależnościami i powtarzalny build jednym poleceniem; pozwoliłoby to też usunąć dołączony jar konektora JDBC z repo.
 
 > Uruchamianie ze spakowanego jara jest płynniejsze niż spod debuggera - pętla „per tick" wiąże tempo z liczbą klatek.
 
